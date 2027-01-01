@@ -2776,15 +2776,17 @@ html .mobile .mobile-date-outer {
               <div class='contact-form-widget'>
                 <div class='form'>
                   <form name='contact-form'>
-                    <label for='bk-contact-name'>Name</label>
-                    <input class='contact-form-name' id='bk-contact-name' name='name' size='30' type='text' value='' autocomplete='name'/>
-                    <label for='bk-contact-email'>Email address <span aria-hidden='true'>*</span></label>
-                    <input class='contact-form-email' id='bk-contact-email' name='email' size='30' type='email' value='' autocomplete='email' required='required'/>
-                    <label for='bk-contact-message'>Message <span aria-hidden='true'>*</span></label>
-                    <textarea class='contact-form-email-message' id='bk-contact-message' name='email-message' rows='6' required='required'></textarea>
-                    <input class='contact-form-button contact-form-button-submit' id='bk-contact-submit' type='button' value='Send message'/>
-                    <p class='contact-form-error-message' id='bk-contact-error' role='alert'></p>
-                    <p class='contact-form-success-message' id='bk-contact-success' role='status'></p>
+                    <label for='ContactForm1_contact-form-name'>Name</label>
+                    <input class='contact-form-name' expr:id='data:widget.instanceId + &quot;_contact-form-name&quot;' name='name' size='30' type='text' value='' autocomplete='name'/>
+                    <label for='ContactForm1_contact-form-email'>Email address <span aria-hidden='true'>*</span></label>
+                    <input class='contact-form-email' expr:id='data:widget.instanceId + &quot;_contact-form-email&quot;' name='email' size='30' type='text' value='' autocomplete='email'/>
+                    <label for='ContactForm1_contact-form-email-message'>Message <span aria-hidden='true'>*</span></label>
+                    <textarea class='contact-form-email-message' expr:id='data:widget.instanceId + &quot;_contact-form-email-message&quot;' name='email-message' rows='6'></textarea>
+                    <input class='contact-form-button contact-form-button-submit' expr:id='data:widget.instanceId + &quot;_contact-form-submit&quot;' expr:value='data:contactFormSendMsg' type='button'/>
+                    <div class='bk-contact-status' style='text-align:left;max-width:100%;width:100%'>
+                      <p class='contact-form-error-message' expr:id='data:widget.instanceId + &quot;_error-message&quot;' role='alert'></p>
+                      <p class='contact-form-success-message' expr:id='data:widget.instanceId + &quot;_success-message&quot;' role='status'></p>
+                    </div>
                   </form>
                 </div>
               </div>
