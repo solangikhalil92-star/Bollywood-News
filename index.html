@@ -1731,575 +1731,101 @@ html .mobile .mobile-date-outer {
             </b:widget>
             <b:widget id='HTML5' locked='false' title='Live Feed Ticker' type='HTML'>
               <b:widget-settings>
-                <b:widget-setting name='content'><![CDATA[
-
-
-  
-  
-  <style>
-    .bolly-ticker-widget, .bolly-ticker-widget * {
-      box-sizing: border-box;
-    }
-
-    /* Removed widget-level global body styles to preserve the Blogger page layout. */
-
-    /* ----- SLIDE CARD / WIDGET with modern glass & 3D depth ----- */
-    .bolly-ticker-widget {
-      max-width: 1400px;
-      width: 100%;
-      background: rgba(6, 10, 22, 0.7);
-      backdrop-filter: blur(14px);
-      border-radius: 2.5rem;
-      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 200, 80, 0.3), inset 0 1px 0 rgba(255,255,240,0.08);
-      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-      overflow: hidden;
-    }
-
-    .bolly-ticker-widget:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 38px 60px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 190, 50, 0.7);
-    }
-
-    /* ----- HEADER with slide title & live status ----- */
-    .ticker-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 28px 12px 28px;
-      background: linear-gradient(110deg, #000000bb, #1e1708bb);
-      flex-wrap: wrap;
-      border-bottom: 1px solid rgba(255, 210, 90, 0.6);
-    }
-
-    .live-badge {
-      background: #dc2626;
-      color: white;
-      font-weight: 800;
-      font-size: 0.75rem;
-      letter-spacing: 1.2px;
-      padding: 5px 14px;
-      border-radius: 40px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-transform: uppercase;
-      font-family: 'Courier New', monospace;
-      box-shadow: 0 0 8px #ff4d6d;
-    }
-
-    .live-badge::before {
-      content: "";
-      width: 10px;
-      height: 10px;
-      background: #ffffff;
-      border-radius: 50%;
-      display: inline-block;
-      animation: pulseRed 1.2s infinite ease;
-    }
-
-    @keyframes pulseRed {
-      0% { opacity: 1; transform: scale(1); background: #ffffff; }
-      50% { opacity: 0.7; transform: scale(1.2); background: #ffb3b3; box-shadow: 0 0 0 4px rgba(220,38,38,0.3); }
-      100% { opacity: 1; transform: scale(1); background: #ffffff; }
-    }
-
-    .brand-text {
-      font-size: 1.3rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #FFE484, #FFB347, #FFA01E);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      letter-spacing: 1px;
-      text-shadow: 0 0 8px rgba(255, 180, 40, 0.4);
-    }
-
-    .auto-fetch-badge {
-      margin-left: auto;
-      font-size: 0.7rem;
-      background: #0f2c1fcc;
-      padding: 5px 14px;
-      border-radius: 60px;
-      color: #b9ffb0;
-      font-family: 'Courier New', monospace;
-      font-weight: bold;
-      letter-spacing: 1px;
-      border: 1px solid #88ff88;
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .auto-fetch-badge::before {
-      content: "🔄⚡";
-      font-size: 0.9rem;
-      filter: drop-shadow(0 0 2px #aaffaa);
-      animation: spinSlow 2s infinite linear;
-    }
-    @keyframes spinSlow {
-      0% { transform: rotate(0deg);}
-      100% { transform: rotate(360deg);}
-    }
-
-    /* ----- MAIN TICKER PANEL (INFINITE SLOW-MOTION SLIDE) ----- */
-    .ticker-container {
-      background: linear-gradient(115deg, #01020a 0%, #0a0b16 100%);
-      padding: 22px 12px;
-      overflow: hidden;
-      white-space: nowrap;
-      font-family: 'Segoe UI', 'Poppins', 'Fira Code', monospace;
-      position: relative;
-      border-bottom-left-radius: 2rem;
-      border-bottom-right-radius: 2rem;
-      box-shadow: inset 0 3px 12px rgba(0,0,0,0.6), 0 6px 14px rgba(0,0,0,0.3);
-    }
-
-    /* ✨ SLOW-MOTION MASTER ANIMATION ✨ CINEMATIC 48s */
-    .ticker-content {
-      display: inline-block;
-      animation: slideShowReel 48s linear infinite;
-      will-change: transform;
-      white-space: nowrap;
-    }
-
-    @keyframes slideShowReel {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-
-    /* each news item — colorful, vibrant */
-    .ticker-item {
-      display: inline;
-      margin-right: 80px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      transition: all 0.2s ease;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    }
-
-    .ticker-item::before {
-      content: "✨ ";
-      font-size: 1.3rem;
-      filter: drop-shadow(0 0 3px #ffcc55);
-      display: inline-block;
-      margin-right: 5px;
-    }
-
-    /* dynamic emoji styles */
-    .ticker-item[data-emoji="fire"]::before { content: "🔥 "; animation: emojiBounce 2s infinite; }
-    .ticker-item[data-emoji="star"]::before { content: "⭐ "; animation: emojiTwinkle 1.8s infinite; }
-    .ticker-item[data-emoji="film"]::before { content: "🎬 "; animation: filmReel 2.2s infinite; }
-    .ticker-item[data-emoji="popcorn"]::before { content: "🍿 "; animation: bouncePop 2s infinite; }
-    .ticker-item[data-emoji="crown"]::before { content: "👑 "; filter: drop-shadow(0 0 3px gold); }
-    .ticker-item[data-emoji="boom"]::before { content: "💥 "; animation: shakeGlow 1.5s infinite; }
-    .ticker-item[data-emoji="news"]::before { content: "📰 "; animation: pulseNews 1.8s infinite; }
-
-    @keyframes emojiBounce { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-3px);} }
-    @keyframes emojiTwinkle { 0%,100%{ opacity: 1; transform: scale(1);} 50%{ opacity: 0.7; transform: scale(1.1);} }
-    @keyframes filmReel { 0%{ transform: rotate(0deg);} 50%{ transform: rotate(5deg);} }
-    @keyframes bouncePop { 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.15);} }
-    @keyframes shakeGlow { 0%{ filter: drop-shadow(0 0 0px gold);} 50%{ filter: drop-shadow(0 0 5px #ffaa33); transform: translateX(1px);} }
-    @keyframes pulseNews { 0%{ opacity: 0.8;} 50%{ opacity: 1; text-shadow: 0 0 2px cyan;} }
-
-    .ticker-item a {
-      text-decoration: none;
-      font-weight: 800;
-      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.6, 1.1);
-      background: linear-gradient(145deg, #FFE4A0, #FFBE5E);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: 0 0 3px rgba(0,0,0,0.2);
-      letter-spacing: 0.3px;
-    }
-
-    .ticker-item a:hover {
-      background: linear-gradient(135deg, #FFF0B5, #FFCC77);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-decoration: underline wavy #ffcc66;
-      text-underline-offset: 8px;
-      filter: drop-shadow(0 0 6px #f5bc4e);
-      cursor: pointer;
-      transform: scale(1.02);
-    }
-
-    .ticker-container::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: linear-gradient(90deg, #ffaa44, #ffe28a, #ffaa44, #ffcc66);
-      background-size: 300% 100%;
-      animation: borderWave 2.8s infinite alternate;
-    }
-
-    @keyframes borderWave {
-      0% { background-position: 0% 0%; }
-      100% { background-position: 100% 0%; }
-    }
-
-    /* shimmer effect */
-    .ticker-container::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -30%;
-      width: 30%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,215,0,0.08), transparent);
-      transform: skewX(-20deg);
-      pointer-events: none;
-      animation: shimmerWalk 7s infinite linear;
-      z-index: 1;
-    }
-    @keyframes shimmerWalk {
-      0% { left: -30%; }
-      100% { left: 120%; }
-    }
-
-    @media (max-width: 750px) {
-      .ticker-item { margin-right: 45px; font-size: 0.95rem; }
-      .brand-text { font-size: 1rem; }
-      .ticker-header { padding: 12px 18px; }
-      .ticker-container { padding: 14px 6px; }
-    }
-
-    .ticker-container:hover .ticker-content {
-      animation-play-state: paused;
-    }
-
-    @keyframes toastGlide {
-      0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
-      15% { opacity: 1; transform: translateX(-50%) translateY(0); }
-      85% { opacity: 1; transform: translateX(-50%) translateY(0); }
-      100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
-    }
-  </style>
-
-
-
-<div class="bolly-ticker-widget">
-  <div class="ticker-header">
-    <div class="live-badge">LIVE • AUTO FETCH</div>
-    <div class="brand-text">BOLLYWOOD SLIDE SHOW &nbsp;|&nbsp; REAL-TIME FEED</div>
-    <div class="auto-fetch-badge">AUTO UPDATES • 20s</div>
+                <b:widget-setting name='content'><![CDATA[<section class="bk-latest-ticker" aria-label="Latest published stories">
+  <div class="bk-ticker-head">
+    <strong>Latest Stories</strong>
+    <span id="bk-ticker-status">Loading published posts…</span>
   </div>
-  <div class="ticker-container">
-    <div class="ticker-content" id="newsTicker">
-      <!-- dynamic auto-updating news will be injected here -->
-      <span style="color:#ffaa66;">✨ Loading latest buzz... ✨</span>
+  <div class="bk-ticker-window">
+    <div class="bk-ticker-track" id="bk-ticker-track" aria-live="polite">
+      <span class="bk-ticker-message">Fetching the latest posts from BollyNewsHere.</span>
     </div>
   </div>
-</div>
-
+</section>
+<style>
+.bk-latest-ticker{width:100%;margin:18px 0;border:1px solid #d9e0eb;border-radius:12px;overflow:hidden;background:#111c31;color:#fff;font-family:Arial,sans-serif}
+.bk-ticker-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#1c2b48;border-bottom:1px solid #394968}
+.bk-ticker-head strong{font-size:15px;letter-spacing:.4px}
+.bk-ticker-head span{font-size:12px;color:#d8e2f2}
+.bk-ticker-window{overflow:hidden;padding:13px 0;white-space:nowrap}
+.bk-ticker-track{display:inline-flex;align-items:center;gap:38px;min-width:100%;width:max-content}
+.bk-ticker-track.bk-moving{animation:bkTickerMove 55s linear infinite}
+.bk-ticker-track:hover{animation-play-state:paused}
+.bk-ticker-track a{color:#ffe3a1;text-decoration:none;font-size:14px;font-weight:700}
+.bk-ticker-track a:before{content:"•";color:#ffbf55;margin-right:10px}
+.bk-ticker-track a:hover{text-decoration:underline}
+.bk-ticker-message{padding:0 16px;color:#d8e2f2;font-size:13px}
+@keyframes bkTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.bk-ticker-track.bk-moving{animation:none;white-space:normal;flex-wrap:wrap}}
+@media(max-width:600px){.bk-ticker-head{align-items:flex-start;flex-direction:column;gap:3px}.bk-ticker-track a{font-size:13px}}
+</style>
 <script>
-  (function() {
-    // ---------- SMART AUTO-FETCH SYSTEM: MOCK API + FALLBACK + FUTURE-PROOF ----------
-    // This widget automatically fetches "upcoming new posts" every 20 seconds.
-    // For demo, we simulate a news API that returns fresh trending Bollywood stories.
-    // In production, you can replace fetchNewsFromAPI with a real endpoint.
-    
-    let currentNewsArray = [];      // stores the active news list for ticker
-    let tickerElement = document.getElementById('newsTicker');
-    let refreshInterval = null;
-    let isFirstLoad = true;
-    
-    // Emoji mapping for variety & fun
-    const emojiOptions = ['fire', 'star', 'film', 'popcorn', 'crown', 'boom', 'news'];
-    const colorPalette = ['#FF5E5E', '#FFC107', '#40C4FF', '#FFB347', '#FFD966', '#FF884D', '#A56CCB', '#6EE7B7', '#F472B6', '#FF9F4A'];
-    
-    // Helper: generate random emoji & color for fresh posts
-    function getRandomEmojiType() {
-      return emojiOptions[Math.floor(Math.random() * emojiOptions.length)];
+(function(){
+  var track=document.getElementById('bk-ticker-track');
+  var status=document.getElementById('bk-ticker-status');
+  if(!track||!status)return;
+  var feedUrl='/feeds/posts/default?alt=json&max-results=12';
+  function cleanText(value){return (value||'').replace(/\\s+/g,' ').trim();}
+  function postTitle(entry,href){
+    var title=cleanText(entry.title&&entry.title.$t);
+    if(title)return title;
+    var html=entry.content&&entry.content.$t||'';
+    if(html){
+      var doc=new DOMParser().parseFromString(html,'text/html');
+      var heading=doc.querySelector('h1,h2,h3');
+      if(heading&&cleanText(heading.textContent))return cleanText(heading.textContent);
     }
-    function getRandomColor() {
-      return colorPalette[Math.floor(Math.random() * colorPalette.length)];
-    }
-    
-    // ---------- DYNAMIC NEWS GENERATOR (Mimics real API returning upcoming posts) ----------
-    // This function generates fresh "upcoming new posts" each time it's called.
-    // It simulates a real API that fetches latest Bollywood / entertainment scoops.
-    function generateFreshNewsPosts() {
-      const templates = [
-        { title: "🚨 EXCLUSIVE: Aamir Khan's next 'Sitaare Zameen Par' release date out – Festival Bonanza!", baseEmoji: "star" },
-        { title: "🎬 UPCOMING: 'Stree 2' teaser to drop next week – Shraddha Kapoor returns with horror-comedy", baseEmoji: "film" },
-        { title: "🔥 BREAKING: Diljit Dosanjh & Kiara Advani announced for romantic musical 'Ishq Next Level'", baseEmoji: "fire" },
-        { title: "👑 SHAH RUKH KHAN joins lineup for 'Tiger Vs Pathaan' – epic cameo confirmed!", baseEmoji: "crown" },
-        { title: "🍿 TRENDING NOW: Pushpa 2 'The Rule' new song ‘Sooseki’ crosses 100M views in 12hrs", baseEmoji: "popcorn" },
-        { title: "💥 KGF Chapter 3 official announcement – Yash returns with double mass avatar!", baseEmoji: "boom" },
-        { title: "🎭 Alia Bhatt & Ranveer Singh's 'Don 3' first look goes VIRAL – fans go berserk", baseEmoji: "film" },
-        { title: "📰 SCOOP: Kartik Aaryan & Kriti Sanon reunite for 'Shehzada 2' – big budget entertainer", baseEmoji: "news" },
-        { title: "🏆 'Animal' sequel officially titled 'Animal Park' – Ranbir Kapoor in double role!", baseEmoji: "fire" },
-        { title: "🎤 UPCOMING: Atlee's next with Allu Arjun & Salman Khan – biggest crossover ever", baseEmoji: "star" },
-        { title: "✨ NEW POST: Janhvi Kapoor & Varun Dhawan's 'Bawaal 2' announced – Europe schedule lock", baseEmoji: "popcorn" },
-        { title: "⚡ OMG: Rajinikanth's 'Thalaivar 171' set to clash with Hrithik's 'War 2'", baseEmoji: "boom" }
-      ];
-      
-      // Shuffle & pick 7-9 fresh items each fetch (dynamic count)
-      const shuffled = [...templates];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
-      const itemCount = Math.floor(Math.random() * 5) + 7; // 7 to 11 items
-      const selected = shuffled.slice(0, itemCount);
-      
-      // enrich each with dynamic color + specific emoji
-      return selected.map(item => ({
-        title: item.title,
-        url: "#",   // placeholder, you can set real links
-        emojiType: item.baseEmoji || getRandomEmojiType(),
-        color: getRandomColor()
-      }));
-    }
-    
-    // ---------- MOCK API SIMULATOR (returns promise with "upcoming new posts") ----------
-    // This behaves like a real REST endpoint. You can replace it with fetch('/api/latest-news')
-    function fetchLatestNewsFromAPI() {
-      return new Promise((resolve) => {
-        // Simulate network delay (300-600ms) for realism
-        setTimeout(() => {
-          const freshPosts = generateFreshNewsPosts();
-          resolve({
-            status: "ok",
-            articles: freshPosts,
-            timestamp: new Date().toISOString(),
-            source: "Bollywood Buzz Auto-Feed"
-          });
-        }, 400);
-      });
-    }
-    
-    // ---------- BUILD INFINITE TICKER HTML (double content for seamless loop) ----------
-    function buildTickerHTML(newsArray) {
-      if (!newsArray.length) return '<span class="ticker-item" data-emoji="news"><a href="#" style="color:#ffaa77;">✨ Latest updates coming soon... ✨</a></span>';
-      // duplicate for infinite smooth scroll (translateX -50% trick)
-      const doubled = [...newsArray, ...newsArray];
-      return doubled.map(news => {
-        return `<span class="ticker-item" data-emoji="${news.emojiType}" data-color="${news.color}">
-                  <a href="${news.url}" style="color: ${news.color}; background: none; font-weight: 800; text-decoration: none; transition: all 0.25s; text-shadow: 0 0 4px rgba(0,0,0,0.5); border-bottom: 1px dotted rgba(255,210,80,0.5);">
-                    ${escapeHtml(news.title)}
-                  </a>
-                </span>`;
-      }).join('');
-    }
-    
-    // simple XSS protection
-    function escapeHtml(str) {
-      return str.replace(/[&<>]/g, function(m) {
-        if (m === '&') return '&amp;';
-        if (m === '<') return '&lt;';
-        if (m === '>') return '&gt;';
-        return m;
-      }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
-        return c;
-      });
-    }
-    
-    // Function to refresh ticker content dynamically without breaking animation
-    let currentAnimationState = true;
-    function refreshTickerContent() {
-      if (!tickerElement) return;
-      
-      // preserve animation state before rebuild (if paused by hover, we reapply after)
-      const container = document.querySelector('.ticker-container');
-      let wasPaused = false;
-      if (container && getComputedStyle(tickerElement).animationPlayState === 'paused') {
-        wasPaused = true;
-      }
-      
-      fetchLatestNewsFromAPI().then(response => {
-        if (response && response.articles && response.articles.length) {
-          currentNewsArray = response.articles;
-        } else {
-          // fallback: if API returns empty, keep previous or generate emergency news
-          if (currentNewsArray.length === 0) {
-            currentNewsArray = generateFreshNewsPosts();
-          }
-        }
-        
-        // rebuild HTML with fresh upcoming posts
-        const newHTML = buildTickerHTML(currentNewsArray);
-        tickerElement.innerHTML = newHTML;
-        
-        // ensure animation properties remain intact
-        tickerElement.style.display = "inline-block";
-        tickerElement.style.animation = "slideShowReel 48s linear infinite";
-        if (wasPaused && container) {
-          tickerElement.style.animationPlayState = 'paused';
-        } else {
-          tickerElement.style.animationPlayState = 'running';
-        }
-        
-        // re-attach click handlers for new links (toast notification)
-        attachLinkHandlers();
-        
-        // show subtle update notification (optional but cool)
-        showUpdateToast(`✨ ${currentNewsArray.length} new trending posts loaded ✨`);
-        
-        // update timestamp in console and auto-fetch badge (cosmetic)
-        const badge = document.querySelector('.auto-fetch-badge');
-        if (badge) {
-          badge.style.opacity = '0.9';
-          setTimeout(() => { if(badge) badge.style.opacity = '1'; }, 200);
-        }
-      }).catch(err => {
-        console.warn("Auto-fetch error, using cached/generator", err);
-        // fallback: generate on the fly
-        const fallbackNews = generateFreshNewsPosts();
-        currentNewsArray = fallbackNews;
-        tickerElement.innerHTML = buildTickerHTML(currentNewsArray);
-        tickerElement.style.animation = "slideShowReel 48s linear infinite";
-        attachLinkHandlers();
-      });
-    }
-    
-    // toast notification for auto updates
-    function showUpdateToast(message) {
-      const toast = document.createElement('div');
-      toast.innerText = `📡 ${message} 📡`;
-      toast.style.position = 'fixed';
-      toast.style.bottom = '25px';
-      toast.style.left = '50%';
-      toast.style.transform = 'translateX(-50%)';
-      toast.style.backgroundColor = '#10141e';
-      toast.style.color = '#FFE4A0';
-      toast.style.padding = '10px 24px';
-      toast.style.borderRadius = '40px';
-      toast.style.fontFamily = "'Segoe UI', monospace";
-      toast.style.fontWeight = 'bold';
-      toast.style.fontSize = '0.8rem';
-      toast.style.zIndex = '9999';
-      toast.style.borderLeft = `4px solid #FFD966`;
-      toast.style.backdropFilter = 'blur(12px)';
-      toast.style.background = 'rgba(0,0,0,0.8)';
-      toast.style.boxShadow = '0 8px 20px rgba(0,0,0,0.4)';
-      toast.style.animation = 'toastGlide 2s ease forwards';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 2000);
-    }
-    
-    // click handler for breaking news interaction
-    function attachLinkHandlers() {
-      const allLinks = document.querySelectorAll('.ticker-item a');
-      allLinks.forEach(link => {
-        // remove previous listeners to avoid duplicates, but we use new ones
-        link.removeEventListener('click', handleLinkClick);
-        link.addEventListener('click', handleLinkClick);
-      });
-    }
-    
-    function handleLinkClick(e) {
-      e.preventDefault();
-      const newsTitle = e.currentTarget.innerText;
-      let colorVal = '#FFC857';
-      const parentSpan = e.currentTarget.closest('.ticker-item');
-      if (parentSpan && parentSpan.getAttribute('data-color')) {
-        colorVal = parentSpan.getAttribute('data-color');
-      }
-      showClickToast(`🔊 BREAKING: ${newsTitle.substring(0, 75)}`, colorVal);
-      console.log(`%c🎬 SLIDE TICKER CLICK: ${newsTitle}`, `color: ${colorVal}; font-weight: bold;`);
-    }
-    
-    function showClickToast(message, colorHex) {
-      const toast = document.createElement('div');
-      toast.innerText = `✨ ${message} ✨`;
-      toast.style.position = 'fixed';
-      toast.style.bottom = '30px';
-      toast.style.left = '50%';
-      toast.style.transform = 'translateX(-50%)';
-      toast.style.backgroundColor = '#121826';
-      toast.style.color = colorHex;
-      toast.style.padding = '10px 26px';
-      toast.style.borderRadius = '60px';
-      toast.style.fontFamily = "'Poppins', monospace";
-      toast.style.fontWeight = 'bold';
-      toast.style.fontSize = '0.85rem';
-      toast.style.zIndex = '9999';
-      toast.style.borderLeft = `5px solid ${colorHex}`;
-      toast.style.backdropFilter = 'blur(18px)';
-      toast.style.background = 'rgba(0,0,0,0.75)';
-      toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
-      toast.style.animation = 'toastGlide 2.2s ease forwards';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 2200);
-    }
-    
-    // initialize ticker with first fetch, then set interval (every 20 seconds)
-    function initAutoFetchTicker() {
-      refreshTickerContent();  // initial load
-      if (refreshInterval) clearInterval(refreshInterval);
-      refreshInterval = setInterval(() => {
-        refreshTickerContent();
-      }, 20000);  // 20 seconds auto-fetch new upcoming posts
-    }
-    
-    // pause animation on hover (already in css) but ensure smooth restart after rebuild
-    const tickerContainerDiv = document.querySelector('.ticker-container');
-    if (tickerContainerDiv) {
-      tickerContainerDiv.addEventListener('mouseenter', () => {
-        if (tickerElement) tickerElement.style.animationPlayState = 'paused';
-      });
-      tickerContainerDiv.addEventListener('mouseleave', () => {
-        if (tickerElement) tickerElement.style.animationPlayState = 'running';
-      });
-    }
-    
-    // start everything
-    initAutoFetchTicker();
-    
-    // optional: if page visibility changes, don't overload
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (refreshInterval) clearInterval(refreshInterval);
-      } else {
-        if (refreshInterval) clearInterval(refreshInterval);
-        refreshInterval = setInterval(() => refreshTickerContent(), 20000);
-        refreshTickerContent(); // immediate refresh when back
-      }
+    var slug=(href.split('/').pop()||'').replace(/\\.html(?:\\?.*)?$/,'');
+    if(/body-font-family|segoe-ui|tahoma-geneva/i.test(slug))return '';
+    return decodeURIComponent(slug).replace(/[-_]+/g,' ').replace(/\\b\\w/g,function(ch){return ch.toUpperCase();});
+  }
+  function render(entries){
+    track.textContent='';
+    var items=[];
+    entries.forEach(function(entry){
+      var link=(entry.link||[]).find(function(item){return item.rel==='alternate';});
+      if(!link||!link.href)return;
+      var title=postTitle(entry,link.href);
+      if(!title)return;
+      var a=document.createElement('a');
+      a.href=link.href;
+      a.textContent=title;
+      a.setAttribute('aria-label','Read '+title);
+      items.push(a);
     });
-    
-    // additional style for fresh updates micro interaction
-    const styleTag = document.createElement('style');
-    styleTag.textContent = `
-      .ticker-item a {
-        transition: all 0.2s;
-      }
-      .auto-fetch-badge:active {
-        transform: scale(0.98);
-      }
-    `;
-    document.head.appendChild(styleTag);
-    
-    // Add a small update indicator blink to live badge on refresh
-    function blinkLiveBadge() {
-      const badge = document.querySelector('.live-badge');
-      if (badge) {
-        badge.style.transform = 'scale(1.02)';
-        setTimeout(() => { if(badge) badge.style.transform = ''; }, 300);
-      }
+    if(!items.length){
+      var msg=document.createElement('span');
+      msg.className='bk-ticker-message';
+      msg.textContent='No titled articles are currently available.';
+      track.appendChild(msg);
+      status.textContent='No recent posts';
+      return;
     }
-    // hook into refresh for extra live feel
-    const originalRefresh = refreshTickerContent;
-    window.refreshTickerContent = function() {
-      blinkLiveBadge();
-      originalRefresh();
-    };
-    // override but keep interval consistent
-    refreshTickerContent = function() {
-      blinkLiveBadge();
-      originalRefresh();
-    };
-    // re-bind
-    setInterval(() => blinkLiveBadge(), 20000);
-  })();
-</script>
-
-]]></b:widget-setting>
+    items.forEach(function(a){track.appendChild(a);});
+    items.forEach(function(a){track.appendChild(a.cloneNode(true));});
+    track.classList.add('bk-moving');
+    status.textContent='Published posts · refreshes every 10 minutes';
+  }
+  function load(){
+    fetch(feedUrl,{credentials:'same-origin'})
+      .then(function(response){if(!response.ok)throw new Error('Feed request failed');return response.json();})
+      .then(function(data){
+        var entries=data&&data.feed&&data.feed.entry||[];
+        render(entries);
+      })
+      .catch(function(){
+        track.textContent='';
+        var msg=document.createElement('span');
+        msg.className='bk-ticker-message';
+        msg.textContent='Latest stories are temporarily unavailable. Please browse the article list below.';
+        track.appendChild(msg);
+        status.textContent='Feed unavailable';
+      });
+  }
+  load();
+  window.setInterval(load,600000);
+})();
+</script>]]></b:widget-setting>
               </b:widget-settings>
               <b:includable id='main'>
   <!-- only display title if it's non-empty -->
