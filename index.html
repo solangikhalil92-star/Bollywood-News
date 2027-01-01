@@ -2768,6 +2768,39 @@ html .mobile .mobile-date-outer {
       </macro:include>
       <!-- outside of the include in order to lock Attribution widget -->
       <b:section class='foot' id='footer-3' name='Footer' showaddelement='no'>
+        <b:widget id='ContactForm1' locked='false' title='Contact Us' type='ContactForm' version='2' visible='true'>
+          <b:includable id='main'>
+            <section class='bk-contact-widget' id='bk-contact-form' aria-label='Contact form'>
+              <h2>Contact Us</h2>
+              <p>Send the editorial team a question, correction or feedback message using this form.</p>
+              <div class='contact-form-widget'>
+                <div class='form'>
+                  <form name='contact-form'>
+                    <label for='bk-contact-name'>Name</label>
+                    <input class='contact-form-name' id='bk-contact-name' name='name' size='30' type='text' value='' autocomplete='name'/>
+                    <label for='bk-contact-email'>Email address <span aria-hidden='true'>*</span></label>
+                    <input class='contact-form-email' id='bk-contact-email' name='email' size='30' type='email' value='' autocomplete='email' required='required'/>
+                    <label for='bk-contact-message'>Message <span aria-hidden='true'>*</span></label>
+                    <textarea class='contact-form-email-message' id='bk-contact-message' name='email-message' rows='6' required='required'></textarea>
+                    <input class='contact-form-button contact-form-button-submit' id='bk-contact-submit' type='button' value='Send message'/>
+                    <p class='contact-form-error-message' id='bk-contact-error' role='alert'></p>
+                    <p class='contact-form-success-message' id='bk-contact-success' role='status'></p>
+                  </form>
+                </div>
+              </div>
+            </section>
+            <style>
+              .bk-contact-widget{max-width:680px;margin:22px auto;padding:22px;border:1px solid #dce3ec;border-radius:14px;background:#fff;color:#202b3b;font:15px/1.6 Arial,sans-serif}
+              .bk-contact-widget h2{margin:0 0 8px;font-size:22px}
+              .bk-contact-widget>p{margin:0 0 16px;color:#566274}
+              .bk-contact-widget label{display:block;margin:12px 0 5px;font-weight:700}
+              .bk-contact-widget input[type=text],.bk-contact-widget input[type=email],.bk-contact-widget textarea{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033;font:inherit}
+              .bk-contact-widget textarea{resize:vertical;min-height:130px}
+              .bk-contact-widget .contact-form-button-submit{margin-top:14px;padding:11px 22px;border:0;border-radius:8px;background:#1d3557;color:#fff;font-weight:700;cursor:pointer}
+              .bk-contact-widget .contact-form-error-message,.bk-contact-widget .contact-form-success-message{margin:8px 0 0}
+            </style>
+          </b:includable>
+        </b:widget>
         <b:widget id='HTML18' locked='false' title='' type='HTML'>
           <b:widget-settings>
             <b:widget-setting name='content'><![CDATA[<footer class="bk-site-footer">
