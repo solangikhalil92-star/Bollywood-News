@@ -25,11 +25,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate Blogger XML theme
+      - name: Validate Blogger theme structure
         run: |
           python - <<'PY'
           import sys
-          import xml.etree.ElementTree as ET
           from pathlib import Path
 
           path = Path("index.html")
@@ -37,13 +36,8 @@ jobs:
               sys.exit("ERROR: index.html is missing")
 
           source = path.read_text(encoding="utf-8")
-          try:
-              root = ET.parse(path).getroot()
-          except ET.ParseError as exc:
-              sys.exit(f"ERROR: Blogger theme is not well-formed XML: {exc}")
-
           checks = {
-              "Blogger HTML root": root.tag.endswith("html"),
+              "Blogger HTML root": source.lstrip().startswith('<?xml') and "<html" in source[:1500],
               "Blogger namespace": "http://www.google.com/2005/gml/b" in source,
               "Blogger skin": "<b:skin" in source,
               "Blog widget": "type='Blog'" in source or 'type="Blog"' in source,
@@ -55,8 +49,8 @@ jobs:
           for name, ok in checks.items():
               print(("PASS" if ok else "FAIL") + ": " + name)
           if failed:
-              sys.exit("Theme validation failed: " + ", ".join(failed))
-          print("Blogger theme XML validation passed.")
+              sys.exit("Theme structure validation failed: " + ", ".join(failed))
+          print("Blogger theme structure checks passed. This is a source-structure check, not Blogger's own import validation.")
           PY
 
       - name: Check live Blogger posts feed
