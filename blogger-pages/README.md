@@ -31,7 +31,16 @@ Open **Pages** in Blogger. Replace the body of the existing page with the matchi
 5. Check each post has a meaningful Blogger post title, a useful original article, a clear publication date, relevant labels and descriptive image alt text.
 6. Review the live feed and unpublish or correct any incomplete, blank-title, test, placeholder or unrelated posts. The theme intentionally does not invent article titles from URL slugs.
 7. Verify the AdSense publisher ID belongs to the correct account and configure the Blogger `ads.txt` setting only with the exact seller line provided by the AdSense account. Do not copy another publisher's ID.
-8. Test mobile layout, HTTPS, sitemap, robots.txt and Search Console after the theme is live.
+8. In **Settings → Crawlers and indexing → Custom robots.txt**, if you enable a custom file, use this conservative content:
+   ```text
+   User-agent: *
+   Disallow: /search
+   Allow: /
+   Sitemap: https://bollynewshere.blogspot.com/sitemap.xml
+   ```
+   Do not add a site-wide `Disallow: /` rule. Confirm the sitemap remains accessible.
+9. Add the exact `ads.txt` seller line shown in your own AdSense account under Blogger's custom ads.txt setting. Do not guess or reuse another publisher ID.
+10. Test mobile layout, HTTPS, sitemap, robots.txt and Search Console after the theme is live.
 
 ## Important
 
