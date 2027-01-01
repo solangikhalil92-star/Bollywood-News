@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"
+      - "blogger-theme.xml"
       - ".github/workflows/validate-blogger-theme.yml"
   schedule:
     - cron: "0 2 * * *"
@@ -31,7 +31,7 @@ jobs:
           import sys
           from pathlib import Path
 
-          path = Path("index.html")
+          path = Path("blogger-theme.xml")
           if not path.is_file():
               sys.exit("ERROR: index.html is missing")
 
@@ -172,7 +172,7 @@ jobs:
       - name: Save dated theme backup
         run: |
           mkdir -p backup
-          cp index.html "backup/bollynewshere-blogger-theme-$GITHUB_SHA.xml"
+          cp blogger-theme.xml "backup/bollynewshere-blogger-theme-$GITHUB_SHA.xml"
 
       - name: Upload theme backup
         uses: actions/upload-artifact@v4
