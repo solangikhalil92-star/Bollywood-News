@@ -43,6 +43,11 @@ jobs:
               "Blog widget": "type='Blog'" in source or 'type="Blog"' in source,
               "Correct public blog domain": "https://bollynewshere.blogspot.com" in source,
               "JSONP Blogger feed integration": "alt=json-in-script" in source and "handleBloggerPosts" in source,
+              "Responsive viewport": "width=device-width, initial-scale=1.0" in source,
+              "No placeholder contact details": "example.com" not in source and "bollynews@example.com" not in source,
+              "No fake subscribe implementation": "subscribeAll()" not in source and "localStorage.setItem('bollyEmail'" not in source,
+              "No fake notification/rating UI": "Notification.permission" not in source and "function rateUs()" not in source,
+              "No malformed category links": 'bollywoodhungama.com/bollywood"/search' not in source,
           }
 
           failed = [name for name, ok in checks.items() if not ok]
@@ -70,6 +75,41 @@ jobs:
           print(f"PASS: Blogger feed responded successfully; posts returned: {len(entries)}")
           if not entries:
               print("WARNING: Feed is reachable, but it currently contains no public posts.")
+          PY
+
+      - name: Inspect Blogger pages and SEO endpoints
+        env:
+          BLOG_URL: https://bollynewshere.blogspot.com
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from urllib.error import HTTPError, URLError
+
+          base = "https://bollynewshere.blogspot.com"
+          def fetch(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; BloggerHealthCheck/1.0)"})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  return response.status, response.read()
+
+          status, raw = fetch(base + "/feeds/pages/default?alt=json&max-results=100")
+          data = json.loads(raw.decode("utf-8"))
+          entries = data.get("feed", {}).get("entry", [])
+          titles = [e.get("title", {}).get("$t", "").strip().lower() for e in entries]
+          print("Published Blogger pages:")
+          for title in titles:
+              print(" - " + title)
+          for required in ("about us", "contact us", "privacy policy"):
+              if any(required in title for title in titles):
+                  print("PASS: " + required + " page is published")
+              else:
+                  print("WARNING: " + required + " page was not found in the public Pages feed")
+          for path in ("/robots.txt", "/sitemap.xml"):
+              try:
+                  code, body = fetch(base + path)
+                  print(f"PASS: {path} HTTP {code}; {len(body)} bytes")
+              except Exception as exc:
+                  print(f"WARNING: {path} could not be checked: {exc}")
           PY
 
       - name: Save dated theme backup
