@@ -80,7 +80,7 @@ jobs:
               title = entry.get("title", {}).get("$t", "(untitled)")
               html = entry.get("content", {}).get("$t", "") or entry.get("summary", {}).get("$t", "")
               plain = re.sub(r"<[^>]+>", " ", html)
-              words = re.findall(r"\\b[\\w’'-]+\\b", plain)
+              words = re.findall(r"\b[\w’'-]+\b", plain)
               print(f"POST AUDIT: {title[:140]} | approx words: {len(words)}")
           PY
 
