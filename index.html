@@ -3318,6 +3318,38 @@ html .mobile .mobile-date-outer {
         document.body.className = document.body.className.replace(&#39;loading&#39;, &#39;&#39;);
       }, 10);
   </script>
+  <script type='text/javascript'>
+  (function () {
+    function titleFromPost(post) {
+      var body = post.querySelector('.post-body');
+      if (!body) return '';
+      var heading = body.querySelector('h1, h2, h3');
+      if (heading && heading.textContent.trim()) return heading.textContent.trim();
+      var text = (body.textContent || '').replace(/\\s+/g, ' ').trim();
+      return (text.split(/[.!?](?:\\s|$)/)[0] || '').trim().slice(0, 120);
+    }
+    document.querySelectorAll('.post-outer').forEach(function (post) {
+      if (post.querySelector('.post-title.entry-title')) return;
+      var title = titleFromPost(post);
+      if (!title) return;
+      var permalink = post.querySelector('a[rel="bookmark"], .timestamp-link');
+      var heading = document.createElement('h3');
+      heading.className = 'post-title entry-title bk-derived-title';
+      var link = document.createElement('a');
+      link.href = permalink ? permalink.href : window.location.href;
+      link.textContent = title;
+      heading.appendChild(link);
+      var body = post.querySelector('.post-body');
+      body.parentNode.insertBefore(heading, body);
+    });
+    if (/\\/\\d{4}\\/\\d{2}\\/.+\\.html$/.test(window.location.pathname)) {
+      var articleHeading = document.querySelector('.post-body h1, .post-body h2');
+      if (articleHeading && articleHeading.textContent.trim()) {
+        document.title = articleHeading.textContent.trim() + ' | BollyNewsHere';
+      }
+    }
+  })();
+  </script>
 </body>
 
 <macro:includable id='sections' var='col'>
