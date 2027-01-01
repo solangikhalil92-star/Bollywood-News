@@ -82,8 +82,15 @@ jobs:
               plain = re.sub(r"<[^>]+>", " ", html)
               words = re.findall(r"\b[\w’'-]+\b", plain)
               meta = {k: entry.get(k) for k in ("title", "updated", "published", "link", "category")}
+              alternate = next((x.get("href") for x in entry.get("link", []) if x.get("rel") == "alternate"), "")
               print("POST META: " + json.dumps(meta, ensure_ascii=False)[:1800])
-              print(f"POST AUDIT: {title[:140]} | approx words: {len(words)}")
+              print(f"POST AUDIT: {title[:140]} | approx words: {len(words)} | url: {alternate}")
+              if not title.strip():
+                  print("WARNING: This published post has an empty Blogger title field.")
+              if "body-font-family-segoe-ui-tahoma-geneva" in alternate:
+                  print("WARNING: This post URL looks like CSS or template code was published as an article.")
+              if len(plain.strip()) > 0 and entries.index(entry) < 2:
+                  print("POST CONTENT SAMPLE: " + " ".join(plain.split())[:650])
           PY
 
       - name: Inspect Blogger pages and SEO endpoints
