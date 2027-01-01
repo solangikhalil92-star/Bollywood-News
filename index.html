@@ -3325,8 +3325,8 @@ html .mobile .mobile-date-outer {
       if (!body) return '';
       var heading = body.querySelector('h1, h2, h3');
       if (heading && heading.textContent.trim()) return heading.textContent.trim();
-      var text = (body.textContent || '').replace(/\\s+/g, ' ').trim();
-      return (text.split(/[.!?](?:\\s|$)/)[0] || '').trim().slice(0, 120);
+      var text = (body.textContent || '').replace(/\s+/g, ' ').trim();
+      return (text.split(/[.!?](?:\s|$)/)[0] || '').trim().slice(0, 120);
     }
     document.querySelectorAll('.post-outer').forEach(function (post) {
       if (post.querySelector('.post-title.entry-title')) return;
@@ -3342,7 +3342,8 @@ html .mobile .mobile-date-outer {
       var body = post.querySelector('.post-body');
       body.parentNode.insertBefore(heading, body);
     });
-    if (/\\/\\d{4}\\/\\d{2}\\/.+\\.html$/.test(window.location.pathname)) {
+    var pathParts = window.location.pathname.split('/');
+    if (pathParts.length >= 4 && pathParts[1].length === 4 && pathParts[2].length === 2 && pathParts[pathParts.length - 1].endsWith('.html')) {
       var articleHeading = document.querySelector('.post-body h1, .post-body h2');
       if (articleHeading && articleHeading.textContent.trim()) {
         document.title = articleHeading.textContent.trim() + ' | BollyNewsHere';
