@@ -81,6 +81,8 @@ jobs:
               html = entry.get("content", {}).get("$t", "") or entry.get("summary", {}).get("$t", "")
               plain = re.sub(r"<[^>]+>", " ", html)
               words = re.findall(r"\b[\w’'-]+\b", plain)
+              meta = {k: entry.get(k) for k in ("title", "updated", "published", "link", "category")}
+              print("POST META: " + json.dumps(meta, ensure_ascii=False)[:1800])
               print(f"POST AUDIT: {title[:140]} | approx words: {len(words)}")
           PY
 
@@ -108,7 +110,10 @@ jobs:
               html = entry.get("content", {}).get("$t", "")
               plain = " ".join(__import__("re").sub(r"<[^>]+>", " ", html).split())
               print(f"PAGE AUDIT: {title} | approx words: {len(plain.split())}")
+              if title in ("contact us", "about us"):
+                  print("PAGE TEXT SAMPLE: " + plain[:700])
               if "privacy" in title:
+                  print("PRIVACY POLICY SAMPLE: " + plain[:1200])
                   checks = {
                       "mentions Google": "google" in plain.lower(),
                       "mentions cookies": "cookie" in plain.lower(),
