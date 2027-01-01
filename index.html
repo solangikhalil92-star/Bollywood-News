@@ -1765,7 +1765,7 @@ html .mobile .mobile-date-outer {
   var status=document.getElementById('bk-ticker-status');
   if(!track||!status)return;
   var feedUrl='/feeds/posts/default?alt=json&max-results=12';
-  function cleanText(value){return (value||'').replace(/\\s+/g,' ').trim();}
+  function cleanText(value){return (value||'').replace(/\s+/g,' ').trim();}
   function postTitle(entry,href){
     var title=cleanText(entry.title&&entry.title.$t);
     if(title)return title;
@@ -1775,9 +1775,9 @@ html .mobile .mobile-date-outer {
       var heading=doc.querySelector('h1,h2,h3');
       if(heading&&cleanText(heading.textContent))return cleanText(heading.textContent);
     }
-    var slug=(href.split('/').pop()||'').replace(/\\.html(?:\\?.*)?$/,'');
+    var slug=(href.split('/').pop()||'').replace(/\.html(?:\?.*)?$/,'');
     if(/body-font-family|segoe-ui|tahoma-geneva/i.test(slug))return '';
-    return decodeURIComponent(slug).replace(/[-_]+/g,' ').replace(/\\b\\w/g,function(ch){return ch.toUpperCase();});
+    return decodeURIComponent(slug).replace(/[-_]+/g,' ').replace(/\b\w/g,function(ch){return ch.toUpperCase();});
   }
   function render(entries){
     track.textContent='';
