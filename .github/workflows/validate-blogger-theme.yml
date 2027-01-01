@@ -1,0 +1,92 @@
+name: Blogger Theme Validation & Backup
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/validate-blogger-theme.yml"
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blogger-theme-validation
+  cancel-in-progress: true
+
+jobs:
+  validate-and-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Blogger XML theme
+        run: |
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          path = Path("index.html")
+          if not path.is_file():
+              sys.exit("ERROR: index.html is missing")
+
+          source = path.read_text(encoding="utf-8")
+          try:
+              root = ET.parse(path).getroot()
+          except ET.ParseError as exc:
+              sys.exit(f"ERROR: Blogger theme is not well-formed XML: {exc}")
+
+          checks = {
+              "Blogger HTML root": root.tag.endswith("html"),
+              "Blogger namespace": "http://www.google.com/2005/gml/b" in source,
+              "Blogger skin": "<b:skin" in source,
+              "Blog widget": "type='Blog'" in source or 'type="Blog"' in source,
+              "Correct public blog domain": "https://bollynewshere.blogspot.com" in source,
+              "JSONP Blogger feed integration": "alt=json-in-script" in source and "handleBloggerPosts" in source,
+          }
+
+          failed = [name for name, ok in checks.items() if not ok]
+          for name, ok in checks.items():
+              print(("PASS" if ok else "FAIL") + ": " + name)
+          if failed:
+              sys.exit("Theme validation failed: " + ", ".join(failed))
+          print("Blogger theme XML validation passed.")
+          PY
+
+      - name: Check live Blogger posts feed
+        env:
+          FEED_URL: https://bollynewshere.blogspot.com/feeds/posts/default?alt=json&max-results=1
+        run: |
+          curl --fail --silent --show-error --location --max-time 25 "$FEED_URL" --output /tmp/blogger-feed.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("/tmp/blogger-feed.json").read_text(encoding="utf-8"))
+          feed = data.get("feed")
+          if not isinstance(feed, dict):
+              raise SystemExit("ERROR: Blogger returned JSON, but no feed object was found.")
+          entries = feed.get("entry", [])
+          print(f"PASS: Blogger feed responded successfully; posts returned: {len(entries)}")
+          if not entries:
+              print("WARNING: Feed is reachable, but it currently contains no public posts.")
+          PY
+
+      - name: Save dated theme backup
+        run: |
+          mkdir -p backup
+          cp index.html "backup/bollynewshere-blogger-theme-$GITHUB_SHA.xml"
+
+      - name: Upload theme backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: blogger-theme-backup-${{ github.run_number }}
+          path: backup/*.xml
+          retention-days: 30
+          if-no-files-found: error
