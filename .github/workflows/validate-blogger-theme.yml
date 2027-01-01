@@ -50,7 +50,10 @@ jobs:
               "No malformed category links": 'bollywoodhungama.com/bollywood"/search' not in source,
               "No simulated news generator": "generateFreshNewsPosts" not in source and "MOCK API" not in source,
               "Real Blogger ticker feed": "feeds/posts/default?alt=json&max-results=12" in source,
-              "Legacy post title fallback": "bk-derived-title" in source,
+              "No fabricated title injection": "bk-derived-title" not in source and "slug.replace(/[-_]+/g" not in source,
+              "No external sister-site navigation": "movishere4u.blogspot.com" not in source,
+              "Internal category navigation": "/search/label/Celebrity%20News" in source and "/search/label/OTT%20Releases" in source,
+              "Homepage-only real-story hero": "window.location.pathname !== '/'" in source and "if (!img) return null;" in source,
           }
 
           failed = [name for name, ok in checks.items() if not ok]
