@@ -1452,9 +1452,6 @@ h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,3
             <b:widget-setting name='text-6'>About Us</b:widget-setting>
             <b:widget-setting name='text-7'>Contact</b:widget-setting>
             <b:widget-setting name='sorting'>NONE</b:widget-setting>
-            <b:widget-setting name='link-1'>https://bollynewshere.blogspot.com/p/about-us.html</b:widget-setting>
-            <b:widget-setting name='link-2'>https://bollynewshere.blogspot.com/p/about.html</b:widget-setting>
-            <b:widget-setting name='link-0'>/</b:widget-setting>
           </b:widget-settings>
           <b:includable id='main'>
 
@@ -1678,9 +1675,13 @@ h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,3
 
             window.handleLabels = function(data) {
                 const container = document.getElementById('labels-container');
-                
+                if (!container) return;
+                container.textContent = '';
                 if (!data || !data.feed || !data.feed.entry) {
-                    container.innerHTML = '<div class="error-message">⚠️ No posts found or the blog is empty.</div>';
+                    const error = document.createElement('div');
+                    error.className = 'error-message';
+                    error.textContent = 'Categories are temporarily unavailable.';
+                    container.appendChild(error);
                     return;
                 }
 
@@ -1700,33 +1701,24 @@ h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,3
                 });
 
                 if (labelMap.size === 0) {
-                    container.innerHTML = '<div class="error-message">📭 No labels found in the latest posts.</div>';
+                    const empty = document.createElement('div');
+                    empty.className = 'error-message';
+                    empty.textContent = 'No categories are available yet.';
+                    container.appendChild(empty);
                     return;
                 }
 
                 const sortedLabels = Array.from(labelMap.entries())
                     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-                let html = '';
-                sortedLabels.forEach(([label, count]) => {
+                sortedLabels.slice(0, 14).forEach(([label]) => {
                     const encodedLabel = encodeURIComponent(label);
-                    const labelUrl = `${blogUrl}/search/label/${encodedLabel}`;
-                    // Only the label name, no count
-                    html += `
-                        <a href="${labelUrl}" target="_blank" rel="noopener" class="label-pill">
-                            ${label}
-                        </a>
-                    `;
+                    const anchor = document.createElement('a');
+                    anchor.href = blogUrl + '/search/label/' + encodedLabel;
+                    anchor.className = 'label-pill';
+                    anchor.textContent = label;
+                    container.appendChild(anchor);
                 });
-
-                container.innerHTML = html;
-            };
-
-            window.onerror = function(message, source, lineno, colno, error) {
-                if (source && source.includes('bollynewshere.blogspot.com')) {
-                    const container = document.getElementById('labels-container');
-                    container.innerHTML = '<div class="error-message">❌ Failed to load labels. Please try again later.</div>';
-                }
             };
 
             const script = document.createElement('script');
@@ -2907,7 +2899,7 @@ h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,3
   (function () {
     var articleHeading = document.querySelector('.post-body h1');
     var pathParts = window.location.pathname.split('/');
-    var isArticle = pathParts.length >= 4 && /^\\d{4}$/.test(pathParts[1]) && /^\\d{2}$/.test(pathParts[2]) && /\\.html$/.test(pathParts[pathParts.length - 1]);
+    var isArticle = pathParts.length >= 4 && /^\d{4}$/.test(pathParts[1]) && /^\d{2}$/.test(pathParts[2]) && /\.html$/.test(pathParts[pathParts.length - 1]);
     if (isArticle && articleHeading && articleHeading.textContent.trim()) {
       document.title = articleHeading.textContent.trim() + ' | BollyNewsHere';
     }
@@ -3056,7 +3048,7 @@ h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,3
       <b:widget-setting name='showPostTitle'>true</b:widget-setting>
       <b:widget-setting name='postId'>2019409215844171582</b:widget-setting>
       <b:widget-setting name='showFirstImage'>true</b:widget-setting>
-      <b:widget-setting name='useMostRecentPost'>false</b:widget-setting>
+      <b:widget-setting name='useMostRecentPost'>true</b:widget-setting>
     </b:widget-settings>
     <b:includable id='main'>
   <!-- Only display title if it's non-empty -->
