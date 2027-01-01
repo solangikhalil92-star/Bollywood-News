@@ -563,7 +563,39 @@ html .mobile .mobile-date-outer {
 .mobile .tabs-inner .PageList .widget-content .pagelist-arrow {
   border-$startSide: 1px solid $(tabs.separator.color);
 }
-]]></b:skin>
+]]>
+/* BollyNewsHere: readability, responsive layout and accessibility */
+html { scroll-behavior:smooth; }
+body { background:#f4f6fa; color:#253247; font-family:Arial,Helvetica,sans-serif; line-height:1.65; }
+a:link,a:visited { color:#174f91; }
+a:hover { color:#a46f12; }
+.content-outer { max-width:1240px; margin:0 auto; min-width:0; }
+.main-inner { padding-top:22px; }
+.post-outer { background:#fff; border:1px solid #e4e9f0; border-radius:14px; box-shadow:0 5px 22px rgba(25,42,70,.06); padding:clamp(16px,2.5vw,30px); margin:0 0 22px; }
+h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,34px)/1.25 Arial,Helvetica,sans-serif; }
+.post-body { color:#303b4d; font-size:17px; line-height:1.8; overflow-wrap:anywhere; }
+.post-body h1,.post-body h2,.post-body h3 { color:#17243b; line-height:1.3; margin:1.4em 0 .55em; }
+.post-body h1 { font-size:clamp(27px,3.5vw,36px); }
+.post-body h2 { font-size:clamp(22px,2.8vw,28px); }
+.post-body h3 { font-size:20px; }
+.post-body img,.post-body iframe,.post-body video { max-width:100%; }
+.post-body img { height:auto; border-radius:10px; }
+.post-body table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; }
+.post-body blockquote { border-left:4px solid #c79a36; margin:20px 0; padding:12px 18px; background:#f7f8fb; color:#475569; }
+.post-footer { border-top:1px solid #e6eaf0; }
+#Blog1 { min-width:0; }
+#sidebar-right-1 .widget { margin-bottom:20px; }
+@media(max-width:768px) {
+ .content-outer { width:100%; }
+ .main-inner { padding:14px 10px 0; }
+ .post-outer { padding:16px; margin-bottom:16px; }
+ .post-body { font-size:16px; }
+ .bn-header-inner { padding:10px 14px; }
+ .bn-site-title { white-space:normal; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+
+</b:skin>
 
     <b:template-skin>
       <b:variable default='960px' name='content.width' type='length' value='1100px'/>
@@ -859,35 +891,12 @@ html .mobile .mobile-date-outer {
             flex-wrap: wrap;
         }
 
-        .bn-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .bn-brand img {
-            width: 50px; height: 50px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .bn-logo-fallback {
-            width: 50px; height: 50px;
-            border-radius: 50%;
-            background: #d81b60;
-            color: #fff;
-            font-weight: 700; font-size: 22px;
-            align-items: center; justify-content: center;
-            display: none;
-        }
-
-        .bn-site-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: #d81b60;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
+        .bn-brand { display:flex; align-items:center; gap:12px; min-width:0; }
+        .bn-brand-link { display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; min-width:0; }
+        .bn-logo-fallback { width:52px; height:52px; flex:0 0 52px; border-radius:15px; background:linear-gradient(135deg,#c79a36,#f5d77b 55%,#8e6420); color:#17243b; font-weight:900; font-size:21px; align-items:center; justify-content:center; display:flex; box-shadow:0 5px 18px rgba(0,0,0,.15); }
+        .bn-brand-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+        .bn-site-title { display:block; font-size:clamp(19px,2.5vw,27px); font-weight:900; color:#17243b; letter-spacing:1.2px; white-space:nowrap; }
+        .bn-site-tagline { display:block; color:#5b6678; font-size:12px; line-height:1.4; letter-spacing:.15px; }
 
         .bn-search-form {
             display: flex;
@@ -940,7 +949,7 @@ html .mobile .mobile-date-outer {
     <!-- ========== Redesigned Full‑HD Slider (Reduced Height) ========== -->
     <style>
         :root {
-            --slider-height: 60vh;   /* 👈 Reduced from 100vh */
+            --slider-height: clamp(300px, 48vw, 560px);
             --transition-duration: 0.8s;
             --overlay-opacity: 0.55;
             --kenburns-duration: 7s;
@@ -1130,13 +1139,16 @@ html .mobile .mobile-date-outer {
         }
 
         @media (max-width: 768px) {
-            .slide-content {
-                bottom: 18%;
-                left: 5%; right: 5%;
-            }
+            :root { --slider-height: clamp(250px, 70vw, 410px); }
+            .slide-content { bottom: 16%; left: 6%; right: 6%; }
+            .slide-content h2 { font-size: clamp(1.45rem, 6vw, 2.25rem); }
             .slider-arrow { width: 36px; height: 36px; }
             .prev { left: 10px; }
             .next { right: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .slide-bg, .slide-content { animation:none !important; }
+            .slider { transition:none !important; }
         }
     </style>
 
@@ -1146,10 +1158,13 @@ html .mobile .mobile-date-outer {
     <header class="bn-header">
         <div class="bn-header-inner">
             <div class="bn-brand">
-                <img src="https://bollynewshere.blogspot.com/logo.png" alt="BOLLYWOOD NEWS Logo" width="50" height="50" 
- onerror="this.style.display=&#39;none&#39;; this.nextElementSibling.style.display=&#39;flex&#39;;" />
-                <div class="bn-logo-fallback" style="display:none;">BN</div>
-                <span class="bn-site-title">Breaking Bollywood news, gossip & box office updates.</span>
+                <a class="bn-brand-link" href="/" aria-label="BollyNewsHere home">
+                  <span class="bn-logo-fallback" aria-hidden="true">BN</span>
+                  <span class="bn-brand-copy">
+                    <strong class="bn-site-title">BOLLYNEWSHERE</strong>
+                    <small class="bn-site-tagline">Latest Bollywood News, Movies, Music &amp; Entertainment</small>
+                  </span>
+                </a>
             </div>
             <form action="/search" method="get" role="search" class="bn-search-form">
                 <label for="bn-search-input" class="sr-only">Search Bollywood News</label>
@@ -1160,7 +1175,7 @@ html .mobile .mobile-date-outer {
     </header>
 
     <!-- ========== Slider (Now 60vh) ========== -->
-    <section class="hero-slider" id="heroSlider">
+    <section class="hero-slider" id="heroSlider" aria-label="Featured published stories">
         <div class="slider" id="slider"></div>
         <button class="slider-arrow prev" aria-label="Previous slide">
             <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></polyline></svg>
@@ -1176,7 +1191,7 @@ html .mobile .mobile-date-outer {
     <script>
         (function() {
             const BLOG_URL = 'https://bollynewshere.blogspot.com';
-            const MAX_POSTS = 8;
+            const MAX_POSTS = 6;
             const JSONP_CALLBACK = 'handleBloggerPosts';
 
             const FALLBACK_SLIDES = [];
@@ -1216,13 +1231,12 @@ html .mobile .mobile-date-outer {
                     const doc = new DOMParser().parseFromString(html, 'text/html');
                     doc.querySelectorAll('script,style').forEach(node => node.remove());
                     const heading = doc.querySelector('h1,h2,h3');
-                    const slug = link ? decodeURIComponent(link.split('/').pop().replace(/\.html(?:\?.*)?$/, '')) : '';
                     const title = (entry.title?.$t || '').trim() ||
-                        (heading && heading.textContent.trim()) ||
-                        slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
-                    if (!title || /body-font-family|segoe-ui|tahoma-geneva/i.test(slug)) return null;
+                        (heading && heading.textContent.trim()) || '';
+                    if (!link || !title || /body-font-family|segoe-ui|tahoma-geneva/i.test(link)) return null;
                     let img = extractFirstImage(html);
                     if (!img && entry.media$thumbnail?.url) img = entry.media$thumbnail.url.replace(/\/s72\-c/, '/s1600');
+                    if (!img) return null;
                     const cleanText = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
                     const desc = cleanText.substring(0, 120) + (cleanText.length > 120 ? '...' : '');
                     return {
@@ -1386,15 +1400,19 @@ html .mobile .mobile-date-outer {
             });
 
             function fetchPosts() {
+                if (window.location.pathname !== '/') {
+                    const heroSection = document.getElementById('heroSlider');
+                    if (heroSection) heroSection.style.display = 'none';
+                    return;
+                }
                 const script = document.createElement('script');
-                script.src = `${BLOG_URL}/feeds/posts/default?alt=json-in-script&callback=${JSONP_CALLBACK}&max-results=${MAX_POSTS}`;
+                script.src = BLOG_URL + '/feeds/posts/default?alt=json-in-script&callback=' + JSONP_CALLBACK + '&max-results=' + MAX_POSTS;
                 script.onerror = () => useFallbackSlides('Feed error');
                 document.head.appendChild(script);
             }
 
             fetchPosts();
-
-            setTimeout(() => { if (slidesData.length === 0) useFallbackSlides('Timeout'); }, 8000);
+            setTimeout(() => { if (window.location.pathname === '/' && slidesData.length === 0) useFallbackSlides('Timeout'); }, 8000);
         })();
     </script>
 
@@ -1417,19 +1435,22 @@ html .mobile .mobile-date-outer {
       <b:section class='tabs' id='crosscol-overflow' name='Cross-Column 2' showaddelement='no'>
         <b:widget id='LinkList74' locked='false' title='Link List' type='LinkList'>
           <b:widget-settings>
-            <b:widget-setting name='link-7'><![CDATA[https://bollynewshere.blogspot.com/search/label/Movie%20Updates]]></b:widget-setting>
-            <b:widget-setting name='link-5'><![CDATA[https://bollynewshere.blogspot.com/search/label/Bollywood%20News]]></b:widget-setting>
-            <b:widget-setting name='link-6'><![CDATA[https://bollynewshere.blogspot.com/search/label/International%20Entertainment]]></b:widget-setting>
-            <b:widget-setting name='link-3'>https://bollynewshere.blogspot.com/p/privacy.html</b:widget-setting>
-            <b:widget-setting name='link-4'>https://movishere4u.blogspot.com/</b:widget-setting>
-            <b:widget-setting name='text-1'>About Us</b:widget-setting>
+            <b:widget-setting name='link-0'>/</b:widget-setting>
+            <b:widget-setting name='link-1'>/search/label/Bollywood%20News</b:widget-setting>
+            <b:widget-setting name='link-2'>/search/label/Celebrity%20News</b:widget-setting>
+            <b:widget-setting name='link-3'>/search/label/Movie%20Updates</b:widget-setting>
+            <b:widget-setting name='link-4'>/search/label/OTT%20Releases</b:widget-setting>
+            <b:widget-setting name='link-5'>/search/label/Music</b:widget-setting>
+            <b:widget-setting name='link-6'>/p/about-us.html</b:widget-setting>
+            <b:widget-setting name='link-7'>/p/about.html</b:widget-setting>
             <b:widget-setting name='text-0'>Home</b:widget-setting>
-            <b:widget-setting name='text-3'>Privacy Policy</b:widget-setting>
-            <b:widget-setting name='text-2'>Contact Us</b:widget-setting>
-            <b:widget-setting name='text-5'>BollyMovies</b:widget-setting>
-            <b:widget-setting name='text-4'>Movies</b:widget-setting>
-            <b:widget-setting name='text-7'>HindiMovies</b:widget-setting>
-            <b:widget-setting name='text-6'>HollyMovies</b:widget-setting>
+            <b:widget-setting name='text-1'>Bollywood News</b:widget-setting>
+            <b:widget-setting name='text-2'>Celebrities</b:widget-setting>
+            <b:widget-setting name='text-3'>Movies</b:widget-setting>
+            <b:widget-setting name='text-4'>OTT</b:widget-setting>
+            <b:widget-setting name='text-5'>Music</b:widget-setting>
+            <b:widget-setting name='text-6'>About Us</b:widget-setting>
+            <b:widget-setting name='text-7'>Contact</b:widget-setting>
             <b:widget-setting name='sorting'>NONE</b:widget-setting>
             <b:widget-setting name='link-1'>https://bollynewshere.blogspot.com/p/about-us.html</b:widget-setting>
             <b:widget-setting name='link-2'>https://bollynewshere.blogspot.com/p/about.html</b:widget-setting>
@@ -1711,6 +1732,10 @@ html .mobile .mobile-date-outer {
             const script = document.createElement('script');
             script.src = feedUrl;
             script.async = true;
+            script.onerror = function() {
+                const container = document.getElementById('labels-container');
+                if (container) container.textContent = 'Categories are temporarily unavailable.';
+            };
             document.head.appendChild(script);
         })();
     </script>
@@ -1775,9 +1800,7 @@ html .mobile .mobile-date-outer {
       var heading=doc.querySelector('h1,h2,h3');
       if(heading&&cleanText(heading.textContent))return cleanText(heading.textContent);
     }
-    var slug=(href.split('/').pop()||'').replace(/\.html(?:\?.*)?$/,'');
-    if(/body-font-family|segoe-ui|tahoma-geneva/i.test(slug))return '';
-    return decodeURIComponent(slug).replace(/[-_]+/g,' ').replace(/\b\w/g,function(ch){return ch.toUpperCase();});
+    return '';
   }
   function render(entries){
     track.textContent='';
@@ -2882,34 +2905,11 @@ html .mobile .mobile-date-outer {
   </script>
   <script type='text/javascript'>
   (function () {
-    function titleFromPost(post) {
-      var body = post.querySelector('.post-body');
-      if (!body) return '';
-      var heading = body.querySelector('h1, h2, h3');
-      if (heading && heading.textContent.trim()) return heading.textContent.trim();
-      var text = (body.textContent || '').replace(/\s+/g, ' ').trim();
-      return (text.split(/[.!?](?:\s|$)/)[0] || '').trim().slice(0, 120);
-    }
-    document.querySelectorAll('.post-outer').forEach(function (post) {
-      if (post.querySelector('.post-title.entry-title')) return;
-      var title = titleFromPost(post);
-      if (!title) return;
-      var permalink = post.querySelector('a[rel="bookmark"], .timestamp-link');
-      var heading = document.createElement('h3');
-      heading.className = 'post-title entry-title bk-derived-title';
-      var link = document.createElement('a');
-      link.href = permalink ? permalink.href : window.location.href;
-      link.textContent = title;
-      heading.appendChild(link);
-      var body = post.querySelector('.post-body');
-      body.parentNode.insertBefore(heading, body);
-    });
+    var articleHeading = document.querySelector('.post-body h1');
     var pathParts = window.location.pathname.split('/');
-    if (pathParts.length >= 4 && pathParts[1].length === 4 && pathParts[2].length === 2 && pathParts[pathParts.length - 1].endsWith('.html')) {
-      var articleHeading = document.querySelector('.post-body h1, .post-body h2');
-      if (articleHeading && articleHeading.textContent.trim()) {
-        document.title = articleHeading.textContent.trim() + ' | BollyNewsHere';
-      }
+    var isArticle = pathParts.length >= 4 && /^\\d{4}$/.test(pathParts[1]) && /^\\d{2}$/.test(pathParts[2]) && /\\.html$/.test(pathParts[pathParts.length - 1]);
+    if (isArticle && articleHeading && articleHeading.textContent.trim()) {
+      document.title = articleHeading.textContent.trim() + ' | BollyNewsHere';
     }
   })();
   </script>
@@ -3134,11 +3134,7 @@ html .mobile .mobile-date-outer {
         var link=(entry.link||[]).find(function(item){return item.rel==='alternate';});
         if(!link||!link.href)return;
         var title=(entry.title&&entry.title.$t||'').trim();
-        if(!title){
-          var slug=decodeURIComponent(link.href.split('/').pop().replace(/\.html(?:\?.*)?$/,''));
-          if(/body-font-family|segoe-ui|tahoma-geneva/i.test(slug))return;
-          title=slug.replace(/[-_]+/g,' ').replace(/\b\w/g,function(ch){return ch.toUpperCase();});
-        }
+        if(!title)return;
         var li=document.createElement('li');
         var a=document.createElement('a');
         a.href=link.href;
