@@ -2897,6 +2897,21 @@ h1.post-title,.post-title.entry-title { color:#17243b; font:700 clamp(24px,3vw,3
   </script>
   <script type='text/javascript'>
   (function () {
+    document.querySelectorAll('.post-outer').forEach(function (post) {
+      if (post.querySelector('.post-title.entry-title')) return;
+      var body = post.querySelector('.post-body');
+      var sourceHeading = body && body.querySelector('h1');
+      var title = sourceHeading && sourceHeading.textContent.trim();
+      if (!body || !title) return;
+      var permalink = post.querySelector('a[rel="bookmark"], .timestamp-link');
+      var heading = document.createElement('h3');
+      heading.className = 'post-title entry-title bk-heading-title';
+      var link = document.createElement('a');
+      link.href = permalink ? permalink.href : window.location.href;
+      link.textContent = title;
+      heading.appendChild(link);
+      body.parentNode.insertBefore(heading, body);
+    });
     var articleHeading = document.querySelector('.post-body h1');
     var pathParts = window.location.pathname.split('/');
     var isArticle = pathParts.length >= 4 && /^\d{4}$/.test(pathParts[1]) && /^\d{2}$/.test(pathParts[2]) && /\.html$/.test(pathParts[pathParts.length - 1]);
