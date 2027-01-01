@@ -60,7 +60,7 @@ jobs:
 
       - name: Check live Blogger posts feed
         env:
-          FEED_URL: https://bollynewshere.blogspot.com/feeds/posts/default?alt=json&max-results=1
+          FEED_URL: https://bollynewshere.blogspot.com/feeds/posts/default?alt=json&max-results=10
         run: |
           curl --fail --silent --show-error --location --max-time 25 "$FEED_URL" --output /tmp/blogger-feed.json
           python - <<'PY'
@@ -75,6 +75,13 @@ jobs:
           print(f"PASS: Blogger feed responded successfully; posts returned: {len(entries)}")
           if not entries:
               print("WARNING: Feed is reachable, but it currently contains no public posts.")
+          import re
+          for entry in entries:
+              title = entry.get("title", {}).get("$t", "(untitled)")
+              html = entry.get("content", {}).get("$t", "") or entry.get("summary", {}).get("$t", "")
+              plain = re.sub(r"<[^>]+>", " ", html)
+              words = re.findall(r"\\b[\\w’'-]+\\b", plain)
+              print(f"POST AUDIT: {title[:140]} | approx words: {len(words)}")
           PY
 
       - name: Inspect Blogger pages and SEO endpoints
@@ -97,13 +104,34 @@ jobs:
           entries = data.get("feed", {}).get("entry", [])
           titles = [e.get("title", {}).get("$t", "").strip().lower() for e in entries]
           print("Published Blogger pages:")
-          for title in titles:
-              print(" - " + title)
-          for required in ("about us", "contact us", "privacy policy"):
+          for entry, title in zip(entries, titles):
+              html = entry.get("content", {}).get("$t", "")
+              plain = " ".join(__import__("re").sub(r"<[^>]+>", " ", html).split())
+              print(f"PAGE AUDIT: {title} | approx words: {len(plain.split())}")
+              if "privacy" in title:
+                  checks = {
+                      "mentions Google": "google" in plain.lower(),
+                      "mentions cookies": "cookie" in plain.lower(),
+                      "mentions third parties": "third" in plain.lower(),
+                      "mentions ad personalisation opt-out": "ads settings" in plain.lower() or "aboutads.info" in plain.lower(),
+                  }
+                  for label, ok in checks.items():
+                      print(("PASS" if ok else "WARNING") + ": privacy policy " + label)
+          for required in ("about us", "contact us", "privacy policy", "disclaimer", "terms"):
               if any(required in title for title in titles):
                   print("PASS: " + required + " page is published")
               else:
                   print("WARNING: " + required + " page was not found in the public Pages feed")
+          for entry in entries:
+              title = entry.get("title", {}).get("$t", "").strip().lower()
+              if title in ("about us", "contact us", "privacy policy", "disclaimer", "terms & conditions"):
+                  link = next((x.get("href") for x in entry.get("link", []) if x.get("rel") == "alternate"), None)
+                  if link:
+                      try:
+                          code, body = fetch(link)
+                          print(f"PASS: Published page URL {link} HTTP {code}")
+                      except Exception as exc:
+                          print(f"WARNING: Published page URL {link} failed: {exc}")
           for path in ("/robots.txt", "/sitemap.xml"):
               try:
                   code, body = fetch(base + path)
