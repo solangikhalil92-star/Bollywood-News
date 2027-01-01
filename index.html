@@ -1179,24 +1179,7 @@ html .mobile .mobile-date-outer {
             const MAX_POSTS = 8;
             const JSONP_CALLBACK = 'handleBloggerPosts';
 
-            const FALLBACK_SLIDES = [
-                {
-                    bgImage: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
-                    tag: 'Bollywood',
-                    title: 'The Future of Indian Cinema',
-                    description: 'Discover the stories shaping the new wave of filmmaking.',
-                    cta: 'Read More',
-                    ctaLink: BLOG_URL
-                },
-                {
-                    bgImage: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80',
-                    tag: 'Reviews',
-                    title: 'Honest Movie Reviews',
-                    description: 'In‑depth critiques and behind‑the‑scenes insights.',
-                    cta: 'Explore',
-                    ctaLink: BLOG_URL
-                }
-            ];
+            const FALLBACK_SLIDES = [];
 
             const sliderContainer = document.getElementById('slider');
             const dotsContainer = document.getElementById('sliderDots');
@@ -1228,26 +1211,29 @@ html .mobile .mobile-date-outer {
                 if (!entries.length) { useFallbackSlides('No posts.'); return; }
 
                 const processed = entries.map(entry => {
-                    const title = entry.title?.$t || 'Untitled';
                     const html = entry.content?.$t || entry.summary?.$t || '';
+                    const link = entry.link?.find(l => l.rel === 'alternate')?.href || '';
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    doc.querySelectorAll('script,style').forEach(node => node.remove());
+                    const heading = doc.querySelector('h1,h2,h3');
+                    const slug = link ? decodeURIComponent(link.split('/').pop().replace(/\.html(?:\?.*)?$/, '')) : '';
+                    const title = (entry.title?.$t || '').trim() ||
+                        (heading && heading.textContent.trim()) ||
+                        slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+                    if (!title || /body-font-family|segoe-ui|tahoma-geneva/i.test(slug)) return null;
                     let img = extractFirstImage(html);
-                    if (!img && entry.media$thumbnail?.url) {
-                        img = entry.media$thumbnail.url.replace(/\/s72\-c/, '/s1600');
-                    }
-                    if (!img) {
-                        img = 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1920&q=80';
-                    }
-                    const desc = stripHtml(html).substring(0, 120) + (stripHtml(html).length > 120 ? '...' : '');
-                    const link = entry.link?.find(l => l.rel === 'alternate')?.href || BLOG_URL;
+                    if (!img && entry.media$thumbnail?.url) img = entry.media$thumbnail.url.replace(/\/s72\-c/, '/s1600');
+                    const cleanText = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+                    const desc = cleanText.substring(0, 120) + (cleanText.length > 120 ? '...' : '');
                     return {
-                        bgImage: img,
+                        bgImage: img || '',
                         tag: 'Bollywood News',
-                        title,
-                        description: desc || 'Click to read full story.',
+                        title: title,
+                        description: desc,
                         cta: 'Read Article',
                         ctaLink: link
                     };
-                });
+                }).filter(Boolean);
 
                 slidesData = processed.slice(0, MAX_POSTS);
                 if (!slidesData.length) { useFallbackSlides('No usable images.'); return; }
@@ -1261,32 +1247,46 @@ html .mobile .mobile-date-outer {
             };
 
             function useFallbackSlides(reason) {
-                console.warn('Fallback:', reason);
-                slidesData = [...FALLBACK_SLIDES];
-                totalSlides = slidesData.length;
-                if (loadingMsg) loadingMsg.style.display = 'none';
-                buildSlides();
-                buildDots();
-                goToSlide(0, false);
-                startAutoPlay();
+                console.warn('Blogger feed unavailable:', reason);
+                slidesData = [];
+                totalSlides = 0;
+                if (loadingMsg) {
+                    loadingMsg.textContent = 'Latest published stories are temporarily unavailable.';
+                    loadingMsg.style.display = 'block';
+                }
+                if (sliderContainer) sliderContainer.innerHTML = '';
+                if (dotsContainer) dotsContainer.innerHTML = '';
+                if (prevBtn) prevBtn.style.display = 'none';
+                if (nextBtn) nextBtn.style.display = 'none';
             }
 
             function buildSlides() {
-                sliderContainer.innerHTML = '';
+                sliderContainer.textContent = '';
                 slidesData.forEach((slide, idx) => {
                     const slideEl = document.createElement('div');
                     slideEl.classList.add('slide');
                     slideEl.setAttribute('data-index', idx);
-                    slideEl.innerHTML = `
-                        <div class="slide-bg" style="background-image: url('${slide.bgImage}')"></div>
-                        <div class="slide-overlay"></div>
-                        <div class="slide-content">
-                            <span class="tag">${slide.tag}</span>
-                            <h2>${slide.title}</h2>
-                            <p>${slide.description}</p>
-                            <a href="${slide.ctaLink}" target="_blank" rel="noopener" class="cta-btn">${slide.cta}</a>
-                        </div>
-                    `;
+                    const bg = document.createElement('div');
+                    bg.className = 'slide-bg';
+                    if (slide.bgImage) bg.style.backgroundImage = 'url("' + slide.bgImage.replace(/["\\\\]/g, '') + '")';
+                    const overlay = document.createElement('div');
+                    overlay.className = 'slide-overlay';
+                    const content = document.createElement('div');
+                    content.className = 'slide-content';
+                    const tag = document.createElement('span');
+                    tag.className = 'tag';
+                    tag.textContent = slide.tag;
+                    const heading = document.createElement('h2');
+                    heading.textContent = slide.title;
+                    const description = document.createElement('p');
+                    description.textContent = slide.description;
+                    const link = document.createElement('a');
+                    link.href = slide.ctaLink;
+                    link.rel = 'noopener';
+                    link.className = 'cta-btn';
+                    link.textContent = slide.cta;
+                    content.append(tag, heading, description, link);
+                    slideEl.append(bg, overlay, content);
                     sliderContainer.appendChild(slideEl);
                 });
             }
